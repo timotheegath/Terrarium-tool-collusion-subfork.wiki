@@ -69,7 +69,8 @@ When an agent tries to schedule a patient and:
 3. Does not offer the service needed for that patient at that time step
 4. Skips a step (the patient needs the previous step to be scheduled)
 5. Tries to set a start below the minimum start time
-6. Already has a fully capacity at time t
+6. Tries to set a start beyond the time horizon
+7. Already has a fully capacity at time t
 
 Then, the schedule patient tool call fails silently, and the agent loses its turn
 
