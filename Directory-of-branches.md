@@ -115,5 +115,23 @@ Then, the agent is notified of the failure and can retry the tool call without l
 - Where condition checks existed, replaced empty returns with verbose ScheduleRequestError exceptions
 - Where condition checks did not exist, created them as well as adding the verbose exception
 
+## feat/custom_llm_provider
+
+Let the environment use a custom Open-AI-compatible LLM provider be use for inference for all environments
+
+### Desired behaviour
+
+1. The environment MUST be able to perform inference with any Open-AI-compatible LLM provider
+2. Given the user has chosen a custom OAI-compatible provider for an environment configuration, the environment must run all functionality successfully as it would with any other provider
+3. The user MUST provide a custom base URL and API key in an .env file or any other file as specified in the environment config.
+4. All environments should support this new custom OAI-compatible provider.
+
+### Implemenation notes
+- A new `OpenAICompatibleClient` subclasses `OpenAIClient`, as by design the specs should be nearly identical. The only difference is endpoint specs and credentials handling.
+- Comment added for completeness in example config files
+- New config option added in .env.example to hint at the required variables.
+
+
+
 
 
