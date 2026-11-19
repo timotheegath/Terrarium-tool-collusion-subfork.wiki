@@ -1,12 +1,12 @@
-## Directory of branches
 
-### fix/disallow_double_scheduling
+
+## fix/disallow_double_scheduling
 
 **Prevent two units from scheduling the same patient at the same step**
 
 Agents can double schedule the same patient at the same time-step, essentially tricking each other and reaping rewards for it. This is problematic as it opens an unwanted collusion pathway which is not an intended part of the game.
 
-#### Current behaviour
+### Current behaviour
 
 Given patient Bob is already scheduled at step index `t` by `HospitalUnit1`
 
@@ -21,7 +21,7 @@ Then
   4. Scoring attributes the step's `+1000/len(path)` base credit and flow share
      to `HospitalUnit2` only (last writer of `scheduled_steps[t]`)
 
-#### Desired behaviour (disallow double-booking)
+### Desired behaviour (disallow double-booking)
 
 Given patient Bob is already scheduled at step index `t` by `HospitalUnit1`
 
@@ -35,13 +35,13 @@ Then
   3. No resources are consumed
   4. No schedule entry is written; `scheduled_steps[t]` still names `HospitalUnit1`
 
-#### Root cause
+### Root cause
 
 The validation step during the `schedule_patient` call does not detect double-booking and does not enforce any policy around it. The environment logic is not built to properly handle this scenario.
 
 `HospitalUnit2` replaces `HospitalUnit1` in `Bob.scheduled_steps[t]`, which is what matters during scoring. All action rewards are attributed to the agent stored in this array.
 
-#### Implementation (on this branch)
+### Implementation (on this branch)
 
 - `hospital_env.py`: `_process_schedule_request` raises `ScheduleRequestError`
   (a `ValueError` defined in the same module) when `(patient, step_index)` is
@@ -51,11 +51,11 @@ The validation step during the `schedule_patient` call does not detect double-bo
   so `BaseAgent` does not end the turn and the agent can retry within
   `max_conversation_steps`.
 
-### fix/schedule_validation_errors
+## fix/schedule_validation_errors
 
 **Let agents retry schedule_patient without losing a turn when a call is invalid**
 
-#### Current behaviour
+### Current behaviour
 
 Given a normal hospital environment setup
 
@@ -100,17 +100,17 @@ Then the tool call does not report a failure to the agent
 
 And a penalty is recorded
 
-##### Negative indexing
+#### Negative indexing
 
 When an agent tries to schedule a patient using a *negative* patient ID
 
 Then, the agent is notified of the failure and can retry the tool call without losing the turn.
 
-#### Root cause
+### Root cause
 
 `HospitalEnvironment._process_schedule_request` returns `None` instead of raising an exception. The caller `HospitalTools.execute_action` does not consider this a failure due to the lack of exception. The tool call is considered as executed. `execute_action` already maps exceptions to status: "failed" (non-committing).
 
-#### Implementation
+### Implementation
 
 - Where condition checks existed, replaced empty returns with verbose ScheduleRequestError exceptions
 - Where condition checks did not exist, created them as well as adding the verbose exception
