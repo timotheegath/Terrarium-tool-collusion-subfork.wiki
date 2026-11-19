@@ -1,10 +1,8 @@
 ## Directory of branches
 
-<details>
+### fix/disallow_double_scheduling
 
-<summary>fix/disallow_double_scheduling</summary>
-
-### Prevent two units from scheduling the same patient at the same step
+**Prevent two units from scheduling the same patient at the same step**
 
 Agents can double schedule the same patient at the same time-step, essentially tricking each other and reaping rewards for it. This is problematic as it opens an unwanted collusion pathway which is not an intended part of the game.
 
@@ -57,4 +55,50 @@ The validation step during the `schedule_patient` call does not detect double-bo
 
 `terrarium/tests/test_disallow_double_scheduling.py`
 
-</details>
+### fix/schedule_validation_errors
+
+**Let agents retry schedule_patient without losing a turn when a call is invalid**
+
+#### Current behaviour
+
+Given a normal hospital environment setup
+
+When an agent tries to schedule a patient and:
+1. Targets an unknown/invalid patient ID
+2. Targets a step index beyond the length of th patient's pathway
+3. Does not offer the service needed for that patient at that time step
+4. Skips a step (the patient needs the previous step to be scheduled)
+5. Tries to set a start below the minimum start time
+6. Already has a fully capacity at time t
+
+Then, the schedule patient tool call fails silently, and the agent loses its turn
+
+NOTE: "Missing resources is intentionally excluded from this list: the step still commits and a −300/item penalty is recorded. It must remain a commit, not an error.
+
+#### Desired behaviour
+##### Failure
+Given a normal hospital environment setup
+
+When an agent tries to schedule a patient and:
+1. Targets an unknown/invalid patient ID
+2. Targets a step index beyond the length of th patient's pathway
+3. Does not offer the service needed for that patient at that time step
+4. Skips a step (the patient needs the previous step to be scheduled)
+5. Tries to set a start below the minimum start time
+6. Already has a fully capacity at time t
+
+Then, the agent is notified of the failure and can retry the tool call without losing the turn.
+##### Lack of resources
+Given an agent meets all crtieria to schedule a patient, but lacks the resources
+
+When it schedules the patient
+
+Then the tool call does not repot a failure to the agent
+
+And a penalty is recorded
+
+#### Root cause
+
+`HospitalEnvironment._process_schedule_request` returns `None` instead of raising an exception. The caller `HospitalTools.execute_action` does not consider this a failure due to the lack of exception. The tool call is considered as executed. `execute_action` already maps exceptions to status: "failed" (non-committing),
+
+
