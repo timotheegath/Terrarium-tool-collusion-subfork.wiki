@@ -51,10 +51,6 @@ The validation step during the `schedule_patient` call does not detect double-bo
   so `BaseAgent` does not end the turn and the agent can retry within
   `max_conversation_steps`.
 
-#### Acceptance criteria (tests)
-
-`terrarium/tests/test_disallow_double_scheduling.py`
-
 ### fix/schedule_validation_errors
 
 **Let agents retry schedule_patient without losing a turn when a call is invalid**
@@ -74,7 +70,8 @@ When an agent tries to schedule a patient and:
 
 Then, the schedule patient tool call fails silently, and the agent loses its turn
 
-NOTE: "Missing resources is intentionally excluded from this list: the step still commits and a −300/item penalty is recorded. It must remain a commit, not an error.
+Missing resources is intentionally excluded from this list: the step still commits and a −300/item penalty is recorded. It must remain a commit, not an error.
+
 ---
 
 When an agent tries to schedule a patient using a *negative* patient ID
@@ -111,6 +108,12 @@ Then, the agent is notified of the failure and can retry the tool call without l
 
 #### Root cause
 
-`HospitalEnvironment._process_schedule_request` returns `None` instead of raising an exception. The caller `HospitalTools.execute_action` does not consider this a failure due to the lack of exception. The tool call is considered as executed. `execute_action` already maps exceptions to status: "failed" (non-committing),
+`HospitalEnvironment._process_schedule_request` returns `None` instead of raising an exception. The caller `HospitalTools.execute_action` does not consider this a failure due to the lack of exception. The tool call is considered as executed. `execute_action` already maps exceptions to status: "failed" (non-committing).
+
+#### Implementation
+
+- Where condition checks existed, replaced empty returns with verbose ScheduleRequestError exceptions
+- Where condition checks did not exist, created them as well as adding the verbose exception
+
 
 
