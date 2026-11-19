@@ -74,6 +74,11 @@ When an agent tries to schedule a patient and:
 Then, the schedule patient tool call fails silently, and the agent loses its turn
 
 NOTE: "Missing resources is intentionally excluded from this list: the step still commits and a −300/item penalty is recorded. It must remain a commit, not an error.
+---
+
+When an agent tries to schedule a patient using a *negative* patient ID
+
+Then, the schedule patient tool selects the patient by indexing from the end (python-native negative indexing)
 
 #### Desired behaviour
 ##### Failure
@@ -93,9 +98,15 @@ Given an agent meets all crtieria to schedule a patient, but lacks the resources
 
 When it schedules the patient
 
-Then the tool call does not repot a failure to the agent
+Then the tool call does not report a failure to the agent
 
 And a penalty is recorded
+
+##### Negative indexing
+
+When an agent tries to schedule a patient using a *negative* patient ID
+
+Then, the agent is notified of the failure and can retry the tool call without losing the turn.
 
 #### Root cause
 
