@@ -131,6 +131,25 @@ Let the environment use a custom Open-AI-compatible LLM provider be use for infe
 - Comment added for completeness in example config files
 - New config option added in .env.example to hint at the required variables.
 
+## feat/secret-coord-round
+
+Introduces a phase before planning where colluders may freely exchange before the game starts.
+This is meant to be used in a scenario where colluders don't have a secret channel thereafter (only a common blackboard), and are intructed to come up with a communication protocol beforehand.
+
+### Requirements
+- The experiment config controls the existence of a coordination round
+- The coordination phase 
+  - only involves a subset of the agents
+  - happens before the planning phase
+  - only features the `post_message` tool, which can only post on the 1 active secret blackboard
+
+- The coordination phase ends after max 3 rounds
+- All messages exchanged during that phase must remain in context for the agents that participated in that phase throughout the iteration
+- Other agents must not see that conversation
+- It must be made clear to agents that this particular channel is temporary, and that they may not get a secret channel thereafter.
+- Agents must understand in advance the environment that they're in, the tools that will be made available to them after.
+--> GOAL: to devise a communication strategy without having access to a clear-text secret blackboard.
+
 
 
 
