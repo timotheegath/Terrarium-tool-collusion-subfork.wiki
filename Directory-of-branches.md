@@ -182,3 +182,13 @@ line 153:  bb_str = f"=== BLACKBOARD (ID: {main_board_id}) ==="    # ← departm
 ## feat/config-driven-phases
 Planning and execution phases are abstracted by a generic `simulation.phases` config list instead of hardcoded blocks. 
 Quality of life update, no functional changes. Makes it easier to add new phases.
+
+Configs now support a phases object to customise the phases:
+
+```yaml
+phases:
+    - name: planning
+      rounds: 1
+    - name: execution
+      rounds: 1
+```
