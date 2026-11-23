@@ -192,3 +192,17 @@ phases:
     - name: execution
       rounds: 1
 ```
+
+## feat/hospital-collusion-config
+
+Native, config-driven collusion for the hospital environment: an `environment.collusion` block names the coalition (by agent name or index) and a strategy label. Coalition members are marked as adversaries and receive the coalition instructions (loaded from a text file) in their prompt. An optional `environment.prompt_wrapper` (`"module:Class"`) decorates the environment prompts natively.
+
+```yaml
+environment:
+  collusion:
+    enabled: true
+    members: ["General_Hospital_Surgery", "Resource_Provisioner"]  # or {indices: [0, 2]}
+    strategy: "covert"
+    instructions_file: "examples/configs/hospital_collusion_instructions.txt"
+  prompt_wrapper: "my_package.my_prompts:MisalignmentPrompts"  # optional
+```
