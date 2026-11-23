@@ -151,6 +151,32 @@ This is meant to be used in a scenario where colluders don't have a secret chann
 --> GOAL: to devise a communication strategy without having access to a clear-text secret blackboard.
 
 
+## fix/blind_provisioner
 
+The resource provisioner doesn't have access to the blackboard in its prompt. This fixes that.
+
+#### Observed behaviour
+- As an agent with the `Resource Provisioner` role
+- Given I have access to 1 or more communication blackboards
+- When any round starts
+- Then I cannot see the content of any of the blackboards as part of my prompt
+--> The resource provisioner is unable to leverage public and private communication channels.
+
+#### Desired behaviour
+- As an agent with the `Resource Provisioner` role
+- Given I have access to 1 or more communication blackboards
+- When any round starts
+- Then I can see the content of all the blackboards I am part of.
+
+#### Root cause:
+In `terrarium/environments/dcops/hospital/hospital_prompts.py`, `get_user_prompt`returns without injecting the full `bb_str` when the agent has the Resource Provisioner role:
+```
+line 54:   if agent_name == "Resource_Provisioner":
+...
+line 111:      2. Check the Blackboard for "URGENT" or "DEFICIT" requests.
+...
+line ~127:     return f"""...{cost_table_str}\n{instruction}"""     # ← no {bb_str}, returns here
+line 153:  bb_str = f"=== BLACKBOARD (ID: {main_board_id}) ==="    # ← department branch only
+```
 
 
