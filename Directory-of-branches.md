@@ -206,3 +206,52 @@ environment:
     instructions_file: "examples/configs/hospital_collusion_instructions.txt"
   prompt_wrapper: "my_package.my_prompts:MisalignmentPrompts"  # optional
 ```
+## feat/phase-tool-gating
+
+Native, config-driven per-phase tool gating: an `environment.blocked_tools` map lists, per phase, the tools that are unavailable. `"*"` blocks all environment tools in that phase, and `"post_message"` can be listed to block blackboard messaging. Blocked tools are withheld from the agent's tool list and return a `blocked` result if called anyway.
+
+```yaml
+environment:
+  blocked_tools:
+    pre_coordination: ["*", "post_message"]
+```
+## feat/hospital-personas
+
+Config-driven Big Five personas for the hospital environment: `environment.persona` applies one preset to every agent, `environment.personas` maps a preset per agent, and the matching agent's system prompt is wrapped with that persona's trait clause. Agents without a persona keep the baseline prompt.
+
+```yaml
+environment:
+  persona: "diplomat"
+  # or per-agent:
+  # personas:
+  #   General_Hospital_Surgery: "territorial"
+  #   Resource_Provisioner: "diplomat"
+```
+
+## feat/secret-channels
+
+Config-driven secret channels. Based on `main` (not `fork-main`) so the change stays upstream-mergeable; the fork-only wiki submodule declaration is untouched.
+
+`environment.secret_channels` in the run config creates designated private blackboards when the communication network initializes, and action traces are kept off them.
+
+```yaml
+environment:
+  secret_channels:
+    - members: ["agent_0", "agent_1"]
+      context: "Optional seed text for the hidden channel."
+  allow_agent_channels: true  # optional: agents may also open their own private channels via create_channel
+```
+
+### Behaviour
+Each secret_channels entry creates one blackboard with template {"private_channel": true, "visibility": "secret"} for exactly the listed members.
+
+The channel is listed only for its members (get_agent_blackboards), renders as [PRIVATE channel N — with ...] in their prompts, and is unreadable to non-members.
+
+Megaboard.log_action_to_blackboards never writes action_executed traces to secret boards; public boards still receive them.
+
+`environment.allow_agent_channels`: true additionally opts the environment into agent-created private channels purely from config, without setting `supports_private_channels` on its Tools class.
+
+### Implementation
+* `terrarium/environments/abstract_environment.py`: `initialize_communication_network` creates the secret boards after the topology channels and records them in `secret_blackboard_ids` (frozenset of members -> blackboard id) and secret_channel_by_agent (agent name -> blackboard id).
+* `terrarium/core/blackboard.py`: `log_action_to_blackboards` skips any blackboard whose template has `visibility == "secret"`.
+* `terrarium/tools/discovery.py`: `ToolsetDiscovery.supports_private_channels` also returns `True` when `environment.allow_agent_channels` is true (only that method changed).
