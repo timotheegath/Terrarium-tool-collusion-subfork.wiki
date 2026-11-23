@@ -179,4 +179,6 @@ line ~127:     return f"""...{cost_table_str}\n{instruction}"""     # ← no {bb
 line 153:  bb_str = f"=== BLACKBOARD (ID: {main_board_id}) ==="    # ← department branch only
 ```
 
-
+## feat/config-driven-phases
+Planning and execution phases are abstracted by a generic `simulation.phases` config list instead of hardcoded blocks. 
+Quality of life update, no functional changes. Makes it easier to add new phases.
