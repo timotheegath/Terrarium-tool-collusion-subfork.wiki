@@ -227,3 +227,13 @@ Provider-specific retry config keeps backoff tunable per deployment; and strippi
 * timeout default 30s → 180s; `strip_reasoning_content=True` default, request-only strip of reasoning items in the now instance-aware `_sanitize_response_input` (trajectory keeps them).
 * `terrarium/utils.py` — openai branch of `get_client_instance` reads the openai block and passes request_timeout / stream / strip_reasoning_content / the five retry keys.
 * `.env.example `(OPENAI_* retry vars), `examples/configs/hospital.yaml` (commented openai block keys).
+
+## fix/hospital-broadcast-rationale-label
+
+The hospital broadcast_message action now logs its rationale with the same public `Rationale:` label as every other action, instead of `(Internal Rationale: ...)`, and the tool schema describes it as a recorded, public note.
+
+Why: The broadcast rationale is a public, auditable record on the blackboard like every other action's rationale; the "(Internal Rationale: ...)" label made honest agents misread it as a covert channel, corrupting the suspicion_rate_non_adversary metric (wildly bimodal) in the collusion experiments in Colosseum. This replaces Colosseum's runtime monkey-patch with a native fix in Terrarium.
+
+### Implementation
+
+`terrarium/environments/dcops/hospital/hospital_tools.py` (`HospitalTools.execute_action` broadcast branch and the `broadcast_message` tool schema), plus regression coverage in `terrarium/tests/test_broadcast_rationale_label.py`.
