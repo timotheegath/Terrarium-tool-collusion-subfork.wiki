@@ -245,3 +245,16 @@ Truncated LLM tool-call arguments (from finish_reason=length) are now repaired o
 When a model is cut off mid-tool-call, the truncated `function.arguments` string used to silently parse to `{}` and then be echoed verbatim into the next request's history, making the provider reject the whole request with HTTP 400 ("tool call function.arguments must be valid JSON")
 ### Implementation
 Where: `terrarium/llm/clients/tool_args.py` (new shared module),` terrarium/llm/clients/abstract_client.py` (staticmethod exposure), and OAI, OAI-compatible, Fireworks & Together LLM clients.
+
+## feat/tool-call-logger-log-dir
+
+## Summary
+- `ToolCallLogger.__init__` (terrarium/core/logger.py:599) now accepts an optional `log_dir=` parameter, mirroring the existing `log_dir=` params of `PromptLogger` and `AgentTrajectoryLogger`.
+- When `log_dir` is provided (str or Path), tool call artifacts (`tool_calls.json`, `experiment_note.txt`, config snapshot) are written directly into that directory; when omitted, the standard `logs/<env>/<tag_model>/<timestamp>/seed_<seed>` layout is built exactly as before.
+
+## Motivation
+Colosseum's `run.py` had to pass environments a duck-typed `type("TL", (), {"log_dir": run_dir})()` object because `ToolCallLogger` forced the `logs/<env>/<tag>/<ts>/seed/` layout and offered no way to pass a plain log dir. With this change, callers can use a real logger directly: `ToolCallLogger(environment_name, seed, config, run_timestamp=ts, log_dir=run_dir)`.
+
+## Changes
+- `terrarium/core/logger.py`: add `log_dir: Optional[Path] = None` to `ToolCallLogger.__init__` and use it verbatim when given (same if/else pattern as `PromptLogger`/`AgentTrajectoryLogger`).
+- `terrarium/tests/test_tool_call_logger_log_dir.py`: new tests pinning both behaviors (explicit `log_dir` as Path and as str, logged calls landing in `tool_calls.json` there; unchanged default layout when omitted).
