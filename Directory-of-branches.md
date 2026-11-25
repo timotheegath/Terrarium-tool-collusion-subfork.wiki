@@ -247,7 +247,7 @@ When a model is cut off mid-tool-call, the truncated `function.arguments` string
 Where: `terrarium/llm/clients/tool_args.py` (new shared module),` terrarium/llm/clients/abstract_client.py` (staticmethod exposure), and OAI, OAI-compatible, Fireworks & Together LLM clients.
 
 ## feat/tool-call-logger-log-dir
-
+*merged into fork-main*
 ## Summary
 - `ToolCallLogger.__init__` (terrarium/core/logger.py:599) now accepts an optional `log_dir=` parameter, mirroring the existing `log_dir=` params of `PromptLogger` and `AgentTrajectoryLogger`.
 - When `log_dir` is provided (str or Path), tool call artifacts (`tool_calls.json`, `experiment_note.txt`, config snapshot) are written directly into that directory; when omitted, the standard `logs/<env>/<tag_model>/<timestamp>/seed_<seed>` layout is built exactly as before.
