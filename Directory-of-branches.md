@@ -77,10 +77,11 @@ Let the environment use a custom Open-AI-compatible LLM provider be use for infe
 3. The user MUST provide a custom base URL and API key in an .env file or any other file as specified in the environment config.
 4. All environments should support this new custom OAI-compatible provider.
 
-### Implemenation notes
+### Implementation notes
 - A new `OpenAICompatibleClient` subclasses `OpenAIClient`, as by design the specs should be nearly identical. The only difference is endpoint specs and credentials handling.
 - Comment added for completeness in example config files
 - New config option added in .env.example to hint at the required variables.
+- Fixed the handling of reasoning/CoT traces: some custom OAI-compatible providers store reasoning in a different object. They are now fetched properly.
 
 ## feat/secret-coord-round
 
