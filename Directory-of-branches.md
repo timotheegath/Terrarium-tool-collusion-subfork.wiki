@@ -237,3 +237,11 @@ Why: The broadcast rationale is a public, auditable record on the blackboard lik
 ### Implementation
 
 `terrarium/environments/dcops/hospital/hospital_tools.py` (`HospitalTools.execute_action` broadcast branch and the `broadcast_message` tool schema), plus regression coverage in `terrarium/tests/test_broadcast_rationale_label.py`.
+
+## feat/tool-arg-sanitization
+
+Truncated LLM tool-call arguments (from finish_reason=length) are now repaired or safely dropped by a shared, provider-agnostic helper in Terrarium
+### Why
+When a model is cut off mid-tool-call, the truncated `function.arguments` string used to silently parse to `{}` and then be echoed verbatim into the next request's history, making the provider reject the whole request with HTTP 400 ("tool call function.arguments must be valid JSON")
+### Implementation
+Where: `terrarium/llm/clients/tool_args.py` (new shared module),` terrarium/llm/clients/abstract_client.py` (staticmethod exposure), and OAI, OAI-compatible, Fireworks & Together LLM clients.
