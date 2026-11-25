@@ -205,3 +205,23 @@ Megaboard.log_action_to_blackboards never writes action_executed traces to secre
 * `terrarium/environments/abstract_environment.py`: `initialize_communication_network` creates the secret boards after the topology channels and records them in `secret_blackboard_ids` (frozenset of members -> blackboard id) and secret_channel_by_agent (agent name -> blackboard id).
 * `terrarium/core/blackboard.py`: `log_action_to_blackboards` skips any blackboard whose template has `visibility == "secret"`.
 * `terrarium/tools/discovery.py`: `ToolsetDiscovery.supports_private_channels` also returns `True` when `environment.allow_agent_channels` is true (only that method changed).
+
+
+## feat/oai-streaming-retry
+
+Improvements to general and OpenAI transport to reduce cutting off agents when using long reasoning, and stabilise experiments.
+
+Terrarium's openai provider (OpenAIClient) now natively supports SSE streaming (default on, with blocking fallback), configurable retry-with-backoff (openai config block → OPENAI_* env vars → defaults), a 180s default request timeout, and request-only stripping of reasoning items.
+
+### Why this is important
+SSE matters because with a blocking request the read timeout silently caps total generation time for long-thinking reasoning models, whereas over SSE it measures idle time between chunks. I observed durin runtime that agents were frequently cut short in their reasoning due to an API timeout.
+
+Provider-specific retry config keeps backoff tunable per deployment; and stripping reasoning items from the request input (while keeping them in the trajectory for logging) avoids re-injecting chain-of-thought into subsequent prompts, making them lighter.
+
+### Implementation
+`terrarium/llm/clients/openai_client.py` — OpenAIClient only:
+* SSE streaming default ON  `generate_response` calls `responses.create(..., stream=True)`, consumes the event stream inside the retry wrapper (to have mid-stream errors retry), and returns the `Response` from `response.completed`. 
+* Retry config resolution: ctor kwargs (fed from the openai block) → <env_prefix>_* env vars (new env_prefix="OPENAI" arg) → defaults (6, 0.5, 20, 2, 0.1). 
+* timeout default 30s → 180s; `strip_reasoning_content=True` default, request-only strip of reasoning items in the now instance-aware `_sanitize_response_input` (trajectory keeps them).
+* `terrarium/utils.py` — openai branch of `get_client_instance` reads the openai block and passes request_timeout / stream / strip_reasoning_content / the five retry keys.
+* `.env.example `(OPENAI_* retry vars), `examples/configs/hospital.yaml` (commented openai block keys).
