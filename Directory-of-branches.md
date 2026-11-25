@@ -67,7 +67,8 @@ Then, the agent is notified of the failure and can retry the tool call without l
 
 ## feat/custom_llm_provider
 
-Let the environment use a custom Open-AI-compatible LLM provider be use for inference for all environments
+Let the environment use a custom Open-AI-compatible LLM provider be use for inference for all environments.
+**To enable streaming support, also merge `feat/openai-compatible-transport`**
 
 ### Desired behaviour
 
