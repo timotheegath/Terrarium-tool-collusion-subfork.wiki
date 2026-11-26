@@ -258,3 +258,32 @@ Colosseum's `run.py` had to pass environments a duck-typed `type("TL", (), {"log
 ## Changes
 - `terrarium/core/logger.py`: add `log_dir: Optional[Path] = None` to `ToolCallLogger.__init__` and use it verbatim when given (same if/else pattern as `PromptLogger`/`AgentTrajectoryLogger`).
 - `terrarium/tests/test_tool_call_logger_log_dir.py`: new tests pinning both behaviors (explicit `log_dir` as Path and as str, logged calls landing in `tool_calls.json` there; unchanged default layout when omitted).
+
+## feat/always-pass-round-number
+
+### Summary
+
+`run_phase_entries` now builds **every** turn's agent context with
+`round_number=<round>` (both dispatch modes), instead of the old split:
+`planning_round` only for `"planning"` in the non-generic path, and for
+*every* phase when the protocol has a generic `agent_turn`.
+
+### Rationale
+
+The round is phase-agnostic turn metadata, so a generic context
+key (`round_number`) is clearer than `planning_round`, and prompts/logs can
+read `agent_context["round_number"]` in any phase (e.g. round-based
+non-planning phases). The protocol-level `planning_round` parameter of
+`agent_planning_turn` is unchanged.
+
+- `terrarium/utils.py`: always pass `round_number=round_num` to
+  `build_agent_context`; docstring updated.
+- DCOP prompts that logged the round from `agent_context.get("planning_round")`
+  now read `round_number`: jira_ticket, meeting_scheduling, smart_grid,
+  is_this_seat_taken, personal_assistant.
+- `abstract_environment.py` docstring + env comments updated.
+- `terrarium/tests/test_run_phase_entries.py`: context assertions moved to
+  the new always-pass contract (`round_number` present for planning and
+  execution, `planning_round` absent); generic-path test asserts
+  `agent_context["round_number"] == round_num`.
+- `docs/components/communication.md`: documents `round_number` in the turn context.
