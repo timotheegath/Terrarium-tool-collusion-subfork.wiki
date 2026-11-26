@@ -287,3 +287,21 @@ non-planning phases). The protocol-level `planning_round` parameter of
   execution, `planning_round` absent); generic-path test asserts
   `agent_context["round_number"] == round_num`.
 - `docs/components/communication.md`: documents `round_number` in the turn context.
+
+## feat/custom-log-dir-bb
+
+### Summary
+- `BlackboardLogger` gains an optional `log_dir=` parameter, mirroring `ToolCallLogger` / `PromptLogger` / `AgentTrajectoryLogger` (PR #7 pattern): when provided (str or Path) it is used as-is as `log_root`.
+- When `log_dir` is omitted, the log root is now resolved via `get_log_root_dir(config)` and passed to `build_log_dir(..., log_root=...)`, so the `logging.root_dir` (or `log_root`/`log_dir`) config key is honored instead of being read only by `clear_seed_directories`. Default remains `logs/`, so behavior is unchanged without the key.
+- `SequentialCommunicationProtocol.__init__` accepts an optional `blackboard_logger=` injection point; when omitted it constructs `BlackboardLogger(config, run_timestamp=...)` inline exactly as before.
+
+### Rationale
+This lets experiment runners such as Colosseum point the blackboard logger at their per-run directory (`BlackboardLogger(config, log_dir=run_dir)`) and inject it into the protocol, instead of subclassing and skipping `super().__init__()`.
+
+Replaces #13 (closed when its head branch was renamed to `feat/custom-log-dir-bb`); same commit, new PR.
+
+### Changes
+- `terrarium/core/logger.py`: `BlackboardLogger.__init__(config, run_timestamp=None, log_dir=None)`; fallback path uses `build_log_dir(..., log_root=get_log_root_dir(self.config))`.
+- `terrarium/communication_protocols/sequential.py:43`: `blackboard_logger or BlackboardLogger(...)`.
+- `terrarium/tests/test_blackboard_logger_log_dir.py`: pins explicit `log_dir` (Path/str), `logging.root_dir` resolution, unchanged default layout, and protocol injection.
+
